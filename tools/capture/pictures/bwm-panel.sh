@@ -6,11 +6,9 @@
 . "$(dirname "$0")/../lib.sh"
 fresh
 shaped
-# Weather showing Yerevan, not its first-run screen; Calendar
+# Weather showing fresh's city, not its first-run screen; Calendar
 # floating, not maximized as it last was; Contacts past its first-run setup
-city="('Yerevan', 'UDYZ', true, [(0.70125, 0.77665)], [(0.70070, 0.77485)])"
-c session "flatpak run --command=gsettings org.gnome.Weather set org.gnome.Weather locations \"[<(uint32 2, <$city>)>]\"
-    flatpak run --command=gsettings org.gnome.Weather set org.gnome.Weather window-maximized false
+c session "flatpak run --command=gsettings org.gnome.Weather set org.gnome.Weather window-maximized false
     flatpak run --command=gsettings org.gnome.Calendar set org.gnome.calendar window-maximized false
     flatpak run --command=gsettings org.gnome.Calendar set org.gnome.calendar window-size '(760, 540)'
     flatpak run --command=gsettings org.gnome.Contacts set org.gnome.Contacts did-initial-setup true
