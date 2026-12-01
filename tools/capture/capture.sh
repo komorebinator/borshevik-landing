@@ -387,11 +387,14 @@ cmd_film() {
         || die "the capture helper extension does not answer: log tester in again with prepare first"
     # the panel's clock stopped, a still copy of it shown in its place: filmed slowed down, a
     # scene lasts minutes, and a minute turning over would make its last frame differ from its
-    # first, which it must not
+    # first, which it must not. GNOME 51 centres the clock's text inside its label, through the
+    # label's clutter_text, as well as the label in the panel: the copy takes both, or its text
+    # sits 3 px above the weather beside it (2026-12-01)
     shell_eval "import('resource:///org/gnome/shell/ui/main.js').then(Main => {
         const l = Main.panel.statusArea.dateMenu._clockDisplay;
         globalThis._captureClock?.destroy();
         globalThis._captureClock = new imports.gi.St.Label({ text: l.text, style_class: l.style_class, y_align: l.y_align });
+        globalThis._captureClock.clutter_text.y_align = l.clutter_text.y_align;
         l.get_parent().insert_child_above(globalThis._captureClock, l);
         l.hide();
     }); true" >/dev/null

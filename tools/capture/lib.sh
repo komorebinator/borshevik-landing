@@ -38,6 +38,19 @@ chrome() {
 editor() { c launch sh -c 'exec flatpak run org.gnome.TextEditor "$(xdg-user-dir DOCUMENTS)/note.txt"'; }
 papers() { c launch sh -c "exec flatpak run org.gnome.Papers \"\$(xdg-user-dir DOCUMENTS)/$1\""; }
 
+# Weather's city in every picture: Yerevan, which fresh sets.
+weather_city="('Yerevan', 'UDYZ', true, [(0.70125, 0.77665)], [(0.70070, 0.77485)])"
+
+# Whether the panel shows a temperature, waiting up to a minute for it.
+weather_shown() {
+    local _
+    for _ in $(seq 30); do
+        [[ "$(c eval "const f = a => (a.mapped && a instanceof imports.gi.St.Label && (a.text || '').includes('°') && a.get_transformed_position()[1] < 32) || a.get_children().some(f); f(global.stage)")" == true ]] && return 0
+        sleep 2
+    done
+    return 1
+}
+
 # An empty desktop, and the apps the scenes use set to start the same way every time.
 fresh() {
     c reset
@@ -73,6 +86,11 @@ d.setdefault("session", {})["restore_on_startup"] = 5
 json.dump(d, open(sys.argv[1], "w"))
 EOF
         true'
+    # Weather's city, Yerevan, which Weather O'Clock shows in the panel beside the clock: set
+    # here, so the panel shows the weather in every picture alike rather than from the first
+    # scene that opened Weather on, and waited for, so it is not seen arriving mid-video
+    c session "flatpak run --command=gsettings org.gnome.Weather set org.gnome.Weather locations \"[<(uint32 2, <$weather_city>)>]\""
+    weather_shown || echo "the panel shows no weather yet; taking the picture without it" >&2
     c key esc
     # the Workspace Manager's Window Rules closed, if a scene left them open: Esc does not
     # close them, Super+R does
