@@ -156,7 +156,7 @@ install_helper() {
         cat >$ext/capture-helper@borshevik/metadata.json" <<'EOF'
 {"uuid": "capture-helper@borshevik", "name": "Capture helper",
  "description": "Lets the site's screenshot tooling slow animations down and place windows. Test machines only.",
- "shell-version": ["49", "50"]}
+ "shell-version": ["49", "50", "51"]}
 EOF
     guest "cat >$ext/capture-helper@borshevik/extension.js
         chown -R tester: $ext/capture-helper@borshevik" <<'EOF'
@@ -318,9 +318,20 @@ call('ApplyMonitorsConfig', new GLib.Variant('(uua(iiduba(ssa{sv}))a{sv})', [ser
 print('mode ' + mode[0]);
 EOF
     in_session "gjs -m /tmp/capture-mode.js 2>/dev/null" | grep -q '^mode' || die "the display mode was not set"
-    # GNOME asks whether to keep a persistent change; its default answer is to keep it
-    sleep 1.5
-    send_keys ret
+    # GNOME asks whether to keep a persistent change, Keep Changes the last of its buttons.
+    # Right after a login the question can take longer than a second and a half to show, and
+    # Enter sent then, or before the button had taken the focus, went to nothing, the mode
+    # reverting 20 s later (GNOME 51, 2026-12-01): wait for the dialog and click the button
+    local kept=
+    for _ in $(seq 40); do
+        [[ "$(shell_eval "const f = a => (a.mapped && (a.style_class || '').includes?.('modal-dialog-button-box')) ? a : a.get_children().reduce((r, c) => r || f(c), null);
+            const box = f(global.stage);
+            const b = box ? box.get_children().filter(c => c instanceof imports.gi.St.Button) : [];
+            b.length ? (b[b.length - 1].emit('clicked', 1), true) : false")" == true ]] \
+            && { kept=1; break; }
+        sleep 0.5
+    done
+    [[ -n "$kept" ]] || echo "GNOME did not ask whether to keep the display mode; nothing answered" >&2
 }
 
 cmd_shot() {
