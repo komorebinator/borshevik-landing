@@ -88,6 +88,14 @@ Select text in any app and press **Super+T**: the translation opens under its ic
 
 App search finds an app even when its name was typed in the wrong keyboard layout.
 
+## The look
+
+![The glass in different accents, in the light style and the dark](/posts/2026-11-21-glass/accents.en.mp4)
+
+::exclusive
+
+In **Borshevik** the panel, the overview, the dock and app folders are made of translucent glass. The glass and pop-up menus take on a tint of the accent colour you pick. Both the light and the dark style are supported.
+
 ## Useful extensions out of the box
 
 ![The extensions Borshevik ships, listed in Extension Manager](en/extensions.webp)
