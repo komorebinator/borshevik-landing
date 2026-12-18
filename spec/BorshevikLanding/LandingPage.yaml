@@ -569,7 +569,12 @@ components:
     type: "@ConfigFile"
     src: links.php
     format: PHP returning, per language code, a list of ['id', 'label', 'url']
-    description: "The header's links to Borshevik elsewhere, per language, because the communities are: the GitHub repository is shared by both, while the Telegram channel and the X account are Russian-speaking and shown only on the Russian pages — an English visitor sent there would find nothing to read. An English-speaking community, such as a Discord server, is added to the English list alone. Each entry's id names its icon in icons/. The order of a list is the order in the header."
+    description: "The header's links to Borshevik elsewhere, per language, because the communities are: the GitHub repository is shared by both, while the Telegram channel is Russian-speaking and shown only on the Russian pages — an English visitor sent there would find nothing to read. The X account has no link (decisions#no-x). An English-speaking community, such as a Discord server, is added to the English list alone. Each entry's id names its icon in icons/. The order of a list is the order in the header."
+    decisions:
+      - id: no-x
+        description: The header links to no X account, in either language.
+        by: author
+        date: 2026-12-18
     components:
       - id: icons
         type: "@Graphic"
