@@ -176,9 +176,22 @@ EOF2
 }
 
 # Installed, if it is not, as the Image Manager installs it for tester (PKEXEC_UID), which
-# starts the sync of GNOME's colours to Android in tester's session too
+# starts Android's user services in tester's session too. Borshevik leaves rendering to
+# Waydroid, whose hardware rendering fails on the machine's virtio GPU, with no 3D: Android's
+# compositor aborts over and over and Android never boots. So it is switched to software
+# rendering right after the install, as borshevik's android scenario does.
 android_installed() {
-    c root "[ -f $android_stamp ] || PKEXEC_UID=\$(id -u tester) $android_control install >/dev/null"
+    c root "[ -f $android_stamp ] && exit 0
+        PKEXEC_UID=\$(id -u tester) $android_control install >/dev/null
+        python3 -c '
+import configparser
+path = \"/var/lib/waydroid/waydroid.cfg\"
+cfg = configparser.ConfigParser(); cfg.optionxform = str; cfg.read(path)
+if not cfg.has_section(\"properties\"): cfg.add_section(\"properties\")
+cfg[\"properties\"][\"ro.hardware.gralloc\"] = \"default\"
+cfg[\"properties\"][\"ro.hardware.egl\"] = \"swiftshader\"
+with open(path, \"w\") as f: cfg.write(f)'
+        $android_control configure >/dev/null"
 }
 
 # Removed after the pictures, with tester's launchers of its apps, which every other picture's
